@@ -150,7 +150,6 @@ Está en [POST_DEPLOY.md](POST_DEPLOY.md):
 - **Lo que este CI no ejecuta**, porque no dependen de un PR:
   - **Los cuatro workflows nuevos** (`backup`, `migrate`, `deploy-web`, `tasks`) se disparan solo por horario o a mano desde `main` y exigen `DEPLOY_ENABLED=true`. Su sintaxis se validó con Prettier (YAML); **GitHub los valida recién cuando están en `main`**: hay que revisar la pestaña Actions después del merge.
 
-
 ## Merge y verificación posterior (29/11/2026, Nivel 3)
 
 Autorizado por el propietario: merge del PR #16, verificación posterior, correcciones de integración dentro del alcance y protección de `main` según D-M10-P5. **No autoriza** desplegar, crear cuentas, contratar servicios, crear recursos, gastar ni empezar M10-2.
@@ -189,4 +188,4 @@ Autorizado por el propietario: merge del PR #16, verificación posterior, correc
     - **1 abierta:** #2, `minimatch` 10.2.6 ([GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249)), severidad **moderada** (CVSS 6.9), DoS con patrones glob controlados por un atacante; parche en 11.0.1. Es **transitiva y de desarrollo**: llega por `eslint`, `typescript-eslint`, `mjml-cli` y `editorconfig` (de `js-beautify`). En Marea Baja ningún patrón glob viene del usuario, así que no es explotable desde la app. **No se corrige en este nivel**, porque no autoriza cambios de dependencias: queda registrada como riesgo bajo para una actualización autorizada (por ejemplo, cuando `eslint` publique una versión con `minimatch` ≥ 11.0.1);
     - **2 cerradas automáticamente por GitHub** (*auto-dismissed*, dependencias de desarrollo transitivas): #1 `glob` (moderada) y #3 `effect` (alta, ReDoS en `Schema.TemplateLiteral`).
     - No se abrió ningún PR de Dependabot.
-- **Pendiente de este nivel:** la comprobación del paso 6 de `DEPLOYMENT.md` §6 (un PR de documentación que tenga que esperar los 7 checks) se hará con el PR de este registro (rama `m10-integracion-docs`), cuando el propietario autorice el push, el PR y su merge.
+- **Comprobación del paso 6 de `DEPLOYMENT.md` §6:** se hace con el PR de este registro (rama `m10-integracion-docs`, Nivel 3.5, autorizado por el propietario). Como cualquier PR a `main`, tiene que esperar los 7 checks antes de poder mergearse.
