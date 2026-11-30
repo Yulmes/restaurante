@@ -1,6 +1,6 @@
 # Recuperación ante incidentes
 
-> **Estado (26/11/2026):** procedimiento preparado en M10-1 (ADR 0010, D-M10-8; §10, D7). **Todavía no se probó contra producción:** la primera restauración real es el criterio de cierre de M10. El circuito completo (backup cifrado → restauración → conteos → migraciones → humo de la API) se prueba en cada CI contra una base local (`npm run backup:selftest`).
+> **Estado (26/11/2026):** procedimiento preparado en M10-1 (ADR 0010, D-M10-8; §10, D7) e integrado en `main` (merge `09c5943`, 29/11/2026). **Todavía no se probó contra producción:** la primera restauración real es el criterio de cierre de M10. El circuito completo (backup cifrado → restauración → conteos → migraciones → humo de la API) se prueba en cada CI contra una base local (`npm run backup:selftest`).
 
 ## Objetivos
 
