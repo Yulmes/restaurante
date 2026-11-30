@@ -1,6 +1,6 @@
 # Validaciones de M10 · Despliegue
 
-> **Estado (26/11/2026):** **M10-1 en integración por el [PR #16](https://github.com/Yulmes/restaurante/pull/16)** (`m10-despliegue` → `main`), con CI 7/7 y sin merge (ver "Integración por PR").
+> **Estado (29/11/2026):** **M10-1 integrado en `main`** por el [PR #16](https://github.com/Yulmes/restaurante/pull/16) (merge `09c5943`), con `main` protegida según D-M10-P5 (ver "Merge y verificación posterior").
 > - Decisiones en la [ADR 0010](../adr/0010-despliegue-tareas-proxy-y-roles.md), aprobadas por el propietario el 26/11/2026 (D-M10-P1 a P11).
 > - **No hay cuentas, recursos, secretos reales ni URL pública.** M10 no está cerrado: faltan M10-2 a M10-7.
 
@@ -150,3 +150,42 @@ Está en [POST_DEPLOY.md](POST_DEPLOY.md):
 - **Lo que este CI no ejecuta**, porque no dependen de un PR:
   - **Los cuatro workflows nuevos** (`backup`, `migrate`, `deploy-web`, `tasks`) se disparan solo por horario o a mano desde `main` y exigen `DEPLOY_ENABLED=true`. Su sintaxis se validó con Prettier (YAML); **GitHub los valida recién cuando están en `main`**: hay que revisar la pestaña Actions después del merge.
 
+## Merge y verificación posterior (29/11/2026, Nivel 3)
+
+Autorizado por el propietario: merge del PR #16, verificación posterior, correcciones de integración dentro del alcance y protección de `main` según D-M10-P5. **No autoriza** desplegar, crear cuentas, contratar servicios, crear recursos, gastar ni empezar M10-2.
+
+- **Antes del merge:**
+  - el PR #16 seguía abierto, sin conflictos, con CI 7/7 sobre `2a80ee3` ([run 45904539994](https://github.com/Yulmes/restaurante/actions/runs/45904539994));
+  - `main` seguía en `c856bad`;
+  - sin comentarios ni revisiones pendientes.
+- **Merge:**
+  - commit de merge `09c5943` ("Merge pull request #16 from Yulmes/m10-despliegue"), padres `c856bad` y `2a80ee3`, 29/11/2026;
+  - la rama `m10-despliegue` se conserva;
+  - sin force push ni reescritura de historia.
+  - El `main` local avanzó en *fast-forward*.
+- **CI de `main` después del merge:** [run 46353573981](https://github.com/Yulmes/restaurante/actions/runs/46353573981) (CI #41, `push` sobre `09c5943`): **7/7 en verde en el primer intento**, sin reintentos, en unos 15 min. Pasaron formato, lint, tipos y tests; base de datos (con el self-test de backup); servicios locales; identidad; catálogo y SEO (con `csp:check`); pedido, pagos, operación y admin; y diseño y accesibilidad.
+- **Workflows nuevos en `main`:**
+  - GitHub los reconoce y los muestra activos: Backup, Web y Worker, Migraciones de producción y Tareas (manual), sin errores de sintaxis.
+  - Al terminar esta verificación no había corrido ninguno.
+  - Todos sus jobs exigen `vars.DEPLOY_ENABLED == 'true'`, y el repositorio no tiene esa variable ni secretos. Por eso el horario de `deploy-web.yml` (cada 30 min) y el de `backup.yml` (domingos) solo pueden producir ejecuciones con los jobs omitidos (*skipped*), que no despliegan nada ni consumen minutos de cómputo.
+  - **No hubo ningún despliegue.**
+- **Protección de `main` (D-M10-P5):**
+  - Ruleset "Proteger main", id `28368843`, Active, destino la rama por defecto (`main`).
+  - Bypass solo para Repository admin, en modo "Always".
+  - Reglas:
+    - Restrict deletions;
+    - Block force pushes;
+    - Require a pull request, con **0** aprobaciones y método **Merge** solamente;
+    - Require status checks, con *up to date* y los 7 checks de GitHub Actions con su nombre exacto.
+  - No se activó ninguna otra regla: ni revisión de Code Owners, ni resolución de conversaciones, ni aprobación extra para PR de Copilot (venía marcada por defecto y se desmarcó), ni historia lineal, firmas, *code scanning*, *deployments* ni Copilot review.
+  - **Verificado por la API pública** (`GET /repos/Yulmes/restaurante/rules/branches/main`): 4 reglas (`deletion`, `non_fast_forward`, `pull_request` con `required_approving_review_count: 0` y `allowed_merge_methods: ["merge"]`, `required_status_checks` con `strict_required_status_checks_policy: true` y los 7 contextos). La rama `main` figura como protegida.
+- **Merge del repositorio:** Settings → General: solo "Allow merge commits". Squash y rebase quedaron desmarcados, verificado después de recargar. "Automatically delete head branches" sigue apagado.
+- **Dependabot:**
+  - *Dependency graph* y *Dependabot alerts* encendidos.
+  - *Dependabot security updates*, *Grouped security updates* y *version updates* (sin `dependabot.yml`) siguen apagados, así que no hay PR automáticos.
+  - *Malware alerts* también queda apagado, porque no estaba en lo aprobado.
+  - Primer resultado: las alertas aparecieron al encenderlas, 29/11/2026. Minutos después, el primer análisis de `package-lock.json` dio:
+    - **1 abierta:** #2, `minimatch` 10.2.6 ([GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249)), severidad **moderada** (CVSS 6.9), DoS con patrones glob controlados por un atacante; parche en 11.0.1. Es **transitiva y de desarrollo**: llega por `eslint`, `typescript-eslint`, `mjml-cli` y `editorconfig` (de `js-beautify`). En Marea Baja ningún patrón glob viene del usuario, así que no es explotable desde la app. **No se corrige en este nivel**, porque no autoriza cambios de dependencias: queda registrada como riesgo bajo para una actualización autorizada (por ejemplo, cuando `eslint` publique una versión con `minimatch` ≥ 11.0.1);
+    - **2 cerradas automáticamente por GitHub** (*auto-dismissed*, dependencias de desarrollo transitivas): #1 `glob` (moderada) y #3 `effect` (alta, ReDoS en `Schema.TemplateLiteral`).
+    - No se abrió ningún PR de Dependabot.
+- **Comprobación del paso 6 de `DEPLOYMENT.md` §6:** se hace con el PR de este registro (rama `m10-integracion-docs`, Nivel 3.5, autorizado por el propietario). Como cualquier PR a `main`, tiene que esperar los 7 checks antes de poder mergearse.

@@ -127,6 +127,11 @@ Cloudinary queda pospuesto (D-M10-P4).
 
 **Aplicarla recién después del merge de M10-1**: el nombre nuevo del check de pedido (D-M10-7) tiene que existir en `main`; si no, el ruleset exigiría un check que nunca llega y bloquearía todo.
 
+> **Aplicada el 29/11/2026** (ruleset "Proteger main", id `28368843`), después del merge `09c5943`. Pasos 1 a 5 hechos tal cual; detalle y verificación en `docs/m10/VALIDACIONES_M10.md`. Notas de la interfaz actual de GitHub:
+> - la regla de PR trae marcada por defecto *Require an additional approval for unattributed Copilot pull requests*: se desmarcó (no está en D-M10-P5);
+> - el ruleset nuevo no trae destino: hay que agregar "Include default branch" a mano;
+> - Advanced Security ofrece además *Malware alerts*: queda apagado (no está aprobado).
+
 1. **Ruta:** Settings → Rules → Rulesets → New branch ruleset.
    - **Nombre:** "Proteger main".
    - **Enforcement:** Active.
